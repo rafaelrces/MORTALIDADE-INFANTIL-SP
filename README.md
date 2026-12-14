@@ -1328,6 +1328,155 @@ print(prancha_bruta)
 print(prancha_bayes)
 print(prancha_lisa)
 
+# 14.5 MAPAS DA DISTRIBUIÇÃO ABSOLUTA DOS ÓBITOS INFANTIS
+
+# Criar pasta de saída
+dir.create(
+  file.path(pasta_saida, "mapas"),
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+# Lista para armazenar os mapas
+mapas_obitos_absolutos <- list()
+
+# Limite máximo comum para todos os anos
+limite_obitos <- max(
+  base_resultados$obitos,
+  na.rm = TRUE
+)
+
+# 14.5.1 CONSTRUÇÃO DOS MAPAS ANUAIS
+
+for (ano_atual in anos) {
+
+  dados_mapa <- base_resultados %>%
+    dplyr::filter(ano == ano_atual)
+
+  mapa_obitos <- ggplot2::ggplot(dados_mapa) +
+
+    ggplot2::geom_sf(
+      ggplot2::aes(fill = obitos),
+      color = "grey70",
+      linewidth = 0.08
+    ) +
+
+    ggplot2::scale_fill_viridis_c(
+      option = "C",
+      direction = 1,
+      name = "Número de\nóbitos",
+      limits = c(0, limite_obitos),
+      oob = scales::squish,
+      na.value = "grey90"
+    ) +
+
+    ggplot2::labs(
+      title = as.character(ano_atual)
+    ) +
+
+    ggplot2::theme_void() +
+
+    ggplot2::theme(
+      plot.title = ggplot2::element_text(
+        size = 13,
+        face = "bold",
+        hjust = 0.5
+      ),
+      legend.position = "right"
+    )
+
+  # Salvar mapa individual
+  ggplot2::ggsave(
+    filename = file.path(
+      pasta_saida,
+      "mapas",
+      paste0("Obitos_absolutos_", ano_atual, ".png")
+    ),
+    plot = mapa_obitos,
+    width = 10,
+    height = 9,
+    dpi = 300,
+    bg = "white"
+  )
+
+  # Armazenar mapa
+  mapas_obitos_absolutos[[as.character(ano_atual)]] <-
+    mapa_obitos
+}
+
+# 14.5.2 ORGANIZAR PRANCHA COMPARATIVA
+
+mapas_obitos_absolutos <-
+  mapas_obitos_absolutos[as.character(anos)]
+
+# Conferir quantidade de mapas
+if (length(mapas_obitos_absolutos) != length(anos)) {
+  stop("Nem todos os mapas anuais foram criados.")
+}
+
+prancha_obitos_absolutos <- patchwork::wrap_plots(
+  mapas_obitos_absolutos,
+  ncol = 5,
+  guides = "collect"
+) +
+
+  patchwork::plot_annotation(
+    title = "Distribuição Espacial dos Óbitos Infantis",
+    subtitle = "Número absoluto de óbitos por município | São Paulo, 2015-2024",
+    caption = "Fonte: Sistema de Informação sobre Mortalidade (SIM)."
+  ) &
+
+  ggplot2::theme(
+    legend.position = "bottom",
+    plot.title = ggplot2::element_text(
+      size = 18,
+      face = "bold",
+      hjust = 0.5
+    ),
+    plot.subtitle = ggplot2::element_text(
+      size = 12,
+      hjust = 0.5
+    ),
+    plot.caption = ggplot2::element_text(
+      size = 10,
+      hjust = 0.5
+    )
+  )
+
+# 14.5.3 SALVAR PRANCHA EM PNG E PDF
+
+ggplot2::ggsave(
+  filename = file.path(
+    pasta_saida,
+    "mapas",
+    "Prancha_Obitos_Absolutos_2015_2024.png"
+  ),
+  plot = prancha_obitos_absolutos,
+  width = 20,
+  height = 12,
+  dpi = 300,
+  bg = "white"
+)
+
+ggplot2::ggsave(
+  filename = file.path(
+    pasta_saida,
+    "mapas",
+    "Prancha_Obitos_Absolutos_2015_2024.pdf"
+  ),
+  plot = prancha_obitos_absolutos,
+  width = 20,
+  height = 12,
+  bg = "white"
+)
+
+# Exibir prancha
+print(prancha_obitos_absolutos)
+
+message(
+  "Prancha de distribuição absoluta dos óbitos infantis salva com sucesso!"
+)
+
 ####################################################
 # 15. RECORRÊNCIA TEMPORAL DOS CLUSTERS
 
