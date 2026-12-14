@@ -17,7 +17,8 @@ pacotes <- c(
   "ggplot2",
   "viridis",
   "readr",
-  "scales"
+  "scales",
+  "patchwork"
 )
 
 instalar <- pacotes[!pacotes %in% installed.packages()[, "Package"]]
